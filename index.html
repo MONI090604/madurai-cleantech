@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Madurai CleanTech</title>
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app-container">
+    <!-- Application Header -->
+    <header class="app-header">
+        <h1>Madurai CleanTech</h1>
+        <div class="role-badge" id="currentRoleBadge">Public User</div>
+    </header>
+
+    <!-- Role Context Switching -->
+    <div class="role-tabs">
+        <div class="role-tab active" onclick="switchRole('public', this)">Public</div>
+        <div class="role-tab" onclick="switchRole('worker', this)">Worker</div>
+        <div class="role-tab" onclick="switchRole('vendor', this)">Vendor</div>
+        <div class="role-tab" onclick="switchRole('admin', this)">Admin</div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="content-area" id="mainContent">
+
+        <!-- ============================= -->
+        <!-- PUBLIC VIEWS                  -->
+        <!-- ============================= -->
+
+        <!-- Home Page (Public) -->
+        <div id="view-home" class="view active">
+            <div class="card">
+                <div class="card-title">
+                    <i class="fa-solid fa-hand-holding-heart" style="color:var(--primary)"></i> 
+                    Welcome Citizen
+                </div>
+                <p style="font-size: 0.9rem; color:var(--text-muted); margin-bottom: 20px;">
+                    Report issues, track trucks, and help keep Madurai clean.
+                </p>
+                
+                <div class="action-grid">
+                    <div class="action-card" onclick="navTo('view-report-garbage')">
+                        <i class="fa-solid fa-camera"></i>
+                        <span>Report Garbage</span>
+                    </div>
+                    <div class="action-card" onclick="navTo('view-track-truck')">
+                        <i class="fa-solid fa-truck-fast"></i>
+                        <span>Track Truck</span>
+                    </div>
+                    <div class="action-card" onclick="navTo('view-ai-waste')">
+                        <i class="fa-solid fa-recycle"></i>
+                        <span>AI Waste Identify</span>
+                    </div>
+                    <div class="action-card" onclick="navTo('view-ai-chat')">
+                        <i class="fa-solid fa-robot"></i>
+                        <span>AI Chatbot</span>
+                    </div>
+                    <div class="action-card" onclick="navTo('view-rate-worker')" style="grid-column: span 2;">
+                        <i class="fa-solid fa-star"></i>
+                        <span>Rate & Reward Worker</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card" style="margin-top:20px;">
+                <div class="card-title">Recent Activity</div>
+                <div style="font-size: 0.85rem; color: #555;">
+                    <p style="padding:10px 0; border-bottom:1px solid #eee;">
+                        <i class="fa-solid fa-check-circle" style="color:green;margin-right:5px;"></i> Area KK Nagar cleaned.
+                    </p>
+                    <p style="padding:10px 0; border-bottom:1px solid #eee;">
+                        <i class="fa-solid fa-clock" style="color:orange;margin-right:5px;"></i> Truck arriving in Anna Nagar.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Report Garbage View -->
+        <div id="view-report-garbage" class="view">
+            <button class="btn btn-secondary" onclick="navTo('view-home')" style="margin-bottom: 15px;">
+                <i class="fa-solid fa-arrow-left"></i> Back to Home
+            </button>
+            <div class="card">
+                <div class="card-title">Report Garbage</div>
+                <form id="form-report-garbage" onsubmit="submitGarbageReport(event)">
+                    <div class="form-group">
+                        <div class="file-upload-box" id="reportPhotoBox" onclick="document.getElementById('reportPhoto').click()">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <p id="reportPhotoText">Tap to Upload Photo *</p>
+                            <input type="file" id="reportPhoto" accept="image/*" style="display:none;" onchange="previewFile(this, 'reportPhotoText')" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Area Name *</label>
+                        <select class="form-control" id="reportArea" required>
+                            <option value="">Select Madurai Area</option>
+                            <option value="Anna Nagar">Anna Nagar</option>
+                            <option value="KK Nagar">KK Nagar</option>
+                            <option value="Simmakkal">Simmakkal</option>
+                            <option value="Thiruparankundram">Thiruparankundram</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Days Garbage Present *</label>
+                        <input type="number" class="form-control" id="reportDays" min="1" required placeholder="e.g. 3">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Description (Optional)</label>
+                        <textarea class="form-control" id="reportDesc" rows="3" placeholder="Additional details..."></textarea>
+                    </div>
+
+                    <button type="button" class="btn btn-secondary" onclick="captureGPS()" style="margin-bottom: 15px;">
+                        <i class="fa-solid fa-location-dot"></i> <span id="gpsStatusText">Auto Capture Location (GPS)</span>
+                    </button>
+
+                    <button type="submit" class="btn btn-primary">
+                        Submit Complaint <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Live Truck Tracking View -->
+        <div id="view-track-truck" class="view">
+            <button class="btn btn-secondary" onclick="navTo('view-home')" style="margin-bottom: 15px;">
+                <i class="fa-solid fa-arrow-left"></i> Back to Home
+            </button>
+            <div class="card">
+                <div class="card-title">Live Truck Tracking</div>
+                
+                <div class="form-group">
+                    <select class="form-control" onchange="updateTruckInfo(this.value)">
+                        <option value="Anna Nagar">Anna Nagar Zone</option>
+                        <option value="KK Nagar">KK Nagar Zone</option>
+                        <option value="Simmakkal">Simmakkal Zone</option>
+                    </select>
+                </div>
+
+                <div class="map-container" id="truckMap">
+                    <!-- Placeholder Map -->
+                    <div style="text-align:center; color:#777;">
+                        <i class="fa-solid fa-map-location-dot" style="font-size:3rem;margin-bottom:10px;"></i><br>
+                        Loading Maps...
+                    </div>
+                </div>
+
+                <div style="background: rgba(0,0,0,0.03); padding:15px; border-radius:12px;">
+                    <ul style="list-style:none; line-height:1.8; font-size:0.9rem;">
+                        <li><strong>Truck ID:</strong> <span id="truckId">TN-59-AB-1234</span></li>
+                        <li><strong>Driver:</strong> <span id="driverName">Kumar P.</span></li>
+                        <li><strong>Est. Arrival:</strong> <span id="eta" style="color:var(--primary);font-weight:bold;">12 mins</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Waste Classification View -->
+        <div id="view-ai-waste" class="view">
+            <button class="btn btn-secondary" onclick="navTo('view-home')" style="margin-bottom: 15px;">
+                <i class="fa-solid fa-arrow-left"></i> Back to Home
+            </button>
+            <div class="card">
+                <div class="card-title">Identify My Waste (AI)</div>
+                <p style="font-size:0.85rem; color:#666; margin-bottom:15px;">Upload a photo of your waste to know how to properly dispose of it.</p>
+                
+                <div class="file-upload-box" id="aiWasteUploadBox" onclick="document.getElementById('aiWastePhoto').click()">
+                    <i class="fa-solid fa-camera-retro"></i>
+                    <p id="aiWasteUploadText">Capture or Upload Waste Image</p>
+                    <input type="file" id="aiWastePhoto" accept="image/*" style="display:none;" onchange="classifyWaste(this)">
+                </div>
+
+                <div id="aiWasteResult" style="display:none; margin-top:20px; padding:15px; background:#e8f8f5; border-radius:12px; border-left:4px solid var(--primary);">
+                    <h4 style="color:var(--primary-dark); margin-bottom:5px;">AI Classification Result</h4>
+                    <p style="font-weight:bold; font-size:1.1rem; margin-bottom:5px;" id="aiWasteTypeLabel">Organic Waste</p>
+                    <p style="font-size:0.85rem; color:#444;" id="aiWasteSuggestion">Suggestion: Please put this in the GREEN bin for composting.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Chatbot View -->
+        <div id="view-ai-chat" class="view">
+            <button class="btn btn-secondary" onclick="navTo('view-home')" style="margin-bottom: 15px;">
+                <i class="fa-solid fa-arrow-left"></i> Back to Home
+            </button>
+            <div class="card" style="height: 65vh; display:flex; flex-direction:column;">
+                <div class="card-title">Swachh AI Assistant</div>
+                
+                <div class="chat-window" id="chatWindow" style="flex:1;">
+                    <div class="chat-bubble bot">
+                        Vanakkam🙏! I am your Madurai CleanTech Assistant. How can I help you today?
+                    </div>
+                </div>
+
+                <div class="chat-input-area">
+                    <input type="text" id="chatInput" class="form-control" placeholder="Ask about trucks, complaints..." onkeypress="handleChatEnter(event)">
+                    <button class="btn btn-primary" onclick="sendChatMessage()">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rating Form View -->
+        <div id="view-rate-worker" class="view">
+            <button class="btn btn-secondary" onclick="navTo('view-home')" style="margin-bottom: 15px;">
+                <i class="fa-solid fa-arrow-left"></i> Back to Home
+            </button>
+            <div class="card">
+                <div class="card-title">Reward Corporation Worker</div>
+                <p style="font-size:0.85rem; color:#666; margin-bottom:15px;">Enter the Worker ID of the personnel who collected your garbage to give them points.</p>
+                
+                <form onsubmit="submitWorkerRating(event)">
+                    <div class="form-group">
+                        <label>Worker ID *</label>
+                        <input type="text" class="form-control" id="rateWorkerId" required placeholder="e.g. W-704">
+                    </div>
+                    <div class="form-group">
+                        <label>Rating (1-5) *</label>
+                        <select class="form-control" id="rateStars" required>
+                            <option value="5">⭐⭐⭐⭐⭐ Excellent (50 pts)</option>
+                            <option value="4">⭐⭐⭐⭐ Good (40 pts)</option>
+                            <option value="3" selected>⭐⭐⭐ Average (30 pts)</option>
+                            <option value="2">⭐⭐ Poor (20 pts)</option>
+                            <option value="1">⭐ Very Poor (10 pts)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Feedback (Optional)</label>
+                        <input type="text" class="form-control" id="rateFeedback" placeholder="Great service!">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Submit Rating & Reward</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ============================= -->
+        <!-- WORKER VIEWS                  -->
+        <!-- ============================= -->
+        
+        <div id="view-worker-portal" class="view">
+            <div class="card" style="background:var(--primary); color:white; border:none; margin-bottom:10px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                        <div style="font-size:0.8rem; opacity:0.8;">Welcome Back,</div>
+                        <div style="font-size:1.2rem; font-weight:bold;">Muthu (W-704)</div>
+                    </div>
+                    <div style="text-align:right;">
+                        <i class="fa-solid fa-user-shield" style="font-size:2rem; opacity:0.8;"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="points-display">
+                <div style="font-size:0.9rem; text-transform:uppercase; letter-spacing:1px;">Total Reward Points</div>
+                <div class="pts" id="workerTotalPts">1,250</div>
+                <div class="value" id="workerInrValue">≈ ₹625</div>
+                <p style="font-size:0.8rem; margin-top:10px; opacity:0.8;">100 Points = ₹50</p>
+            </div>
+
+            <div class="action-grid" style="grid-template-columns: 1fr;">
+                <div class="action-card" onclick="navTo('view-medical-claim')" style="flex-direction:row; align-items:center;">
+                    <i class="fa-solid fa-notes-medical" style="color:var(--accent);"></i>
+                    <div style="text-align:left; flex:1;">
+                        <span style="display:block; font-size:1rem; margin-bottom:2px;">Medical Emergency Claim</span>
+                        <span style="font-size:0.75rem; color:#888; font-weight:normal;">Use points for cash claim</span>
+                    </div>
+                    <i class="fa-solid fa-chevron-right" style="color:#ccc;"></i>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top:20px;">
+                <div class="card-title" style="font-size:1rem;">Recent Ratings History</div>
+                <div style="display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid #eee;">
+                    <div>
+                        <strong>Anna Nagar Residence</strong><br>
+                        <span style="color:#f39c12; font-size:0.8rem;">⭐⭐⭐⭐⭐</span>
+                    </div>
+                    <div style="color:green; font-weight:bold;">+50 pts</div>
+                </div>
+                <div style="display:flex; justify-content:space-between; padding:10px 0;">
+                    <div>
+                        <strong>KK Nagar Residence</strong><br>
+                        <span style="color:#f39c12; font-size:0.8rem;">⭐⭐⭐⭐</span>
+                    </div>
+                    <div style="color:green; font-weight:bold;">+40 pts</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Medical Claim View -->
+        <div id="view-medical-claim" class="view">
+            <button class="btn btn-secondary" onclick="navTo('view-worker-portal')" style="margin-bottom: 15px;">
+                <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+            </button>
+            <div class="card">
+                <div class="card-title">Medical Claim Request</div>
+                <form onsubmit="submitMedicalClaim(event)">
+                    <div class="form-group">
+                        <label>Worker ID</label>
+                        <input type="text" class="form-control" value="W-704" readonly style="background:#eee; color:#666;">
+                    </div>
+                    <div class="form-group">
+                        <label>Emergency Type *</label>
+                        <select class="form-control" id="claimType" required>
+                            <option value="">Select Type</option>
+                            <option value="Accident">Accident / Injury</option>
+                            <option value="Illness">Severe Illness (Fever/Infection)</option>
+                            <option value="Family">Family Medical Emergency</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Requested Amount (₹) *</label>
+                        <input type="number" class="form-control" id="claimAmount" max="625" required placeholder="Max ₹625 available">
+                    </div>
+                    <div class="form-group">
+                        <label>Upload Hospital Bill / Proof *</label>
+                        <input type="file" class="form-control" id="claimBill" accept="image/*,.pdf" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Submit Claim Request</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ============================= -->
+        <!-- VENDOR VIEWS                  -->
+        <!-- ============================= -->
+        <div id="view-vendor-portal" class="view">
+            <div class="card">
+                <div class="card-title">Fish/Meat Shop Pickup Booking</div>
+                <p style="font-size:0.85rem; color:#666; margin-bottom:15px;">Schedule dedicated bulk pickup to avoid public dumping.</p>
+                <form onsubmit="submitVendorBooking(event)">
+                    <div class="form-group">
+                        <label>Waste Type</label>
+                        <select class="form-control" id="vendorWasteType" required>
+                            <option value="Poultry">Poultry / Chicken Waste</option>
+                            <option value="Fish">Fish Market Waste</option>
+                            <option value="Mutton">Mutton / Slaughterhouse</option>
+                            <option value="Mixed">Mixed Non-Veg Waste</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Estimated Quantity (kg) *</label>
+                        <input type="number" class="form-control" id="vendorQty" min="5" required placeholder="Min 5kg">
+                    </div>
+                    <div class="form-group">
+                        <label>Preferred Pickup Time *</label>
+                        <input type="time" class="form-control" id="vendorTime" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Shop Location</label>
+                        <input type="text" class="form-control" value="Simmakkal Central Market" readonly style="background:#eee;">
+                    </div>
+                    <button type="submit" class="btn" style="background:var(--secondary); color:white;">
+                        Book Pickup <i class="fa-solid fa-truck"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ============================= -->
+        <!-- ADMIN VIEWS                   -->
+        <!-- ============================= -->
+        <div id="view-admin-dashboard" class="view">
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:15px;">
+                <div style="background:#1abc9c; color:white; padding:15px; border-radius:12px; text-align:center;">
+                    <div style="font-size:1.5rem; font-weight:bold;">124</div>
+                    <div style="font-size:0.75rem;">Total Complaints</div>
+                </div>
+                <div style="background:#e74c3c; color:white; padding:15px; border-radius:12px; text-align:center;">
+                    <div style="font-size:1.5rem; font-weight:bold;">8</div>
+                    <div style="font-size:0.75rem;">Pending Claims</div>
+                </div>
+            </div>
+
+            <div class="card" style="padding:15px;">
+                <div class="card-title" style="font-size:1rem; margin-bottom:10px;">Recent Complaints 
+                    <span style="font-size:0.7rem; background:rgba(0,0,0,0.1); padding:2px 8px; border-radius:10px; float:right;">Live</span>
+                </div>
+                
+                <!-- Complaint Item -->
+                <div style="border:1px solid #eee; border-radius:8px; padding:10px; margin-bottom:10px;">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+                        <strong style="font-size:0.9rem;">Anna Nagar (3 Days)</strong>
+                        <span style="background:#f1c40f; color:#fff; font-size:0.7rem; padding:2px 6px; border-radius:4px;">Pending</span>
+                    </div>
+                    <p style="font-size:0.8rem; color:#666; margin-bottom:10px;">Dumpster overflowing near main traffic signal.</p>
+                    <div style="display:flex; gap:10px;">
+                        <button class="btn btn-primary" style="padding:6px; font-size:0.8rem;" onclick="showToast('Assigned to Truck TN-59-AB-1234')">Assign Truck</button>
+                        <button class="btn btn-secondary" style="padding:6px; font-size:0.8rem;" onclick="showToast('Marked as Resolved')">Resolve</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="padding:15px;">
+                <div class="card-title" style="font-size:1rem; margin-bottom:10px;">Medical Claims Approval</div>
+                <!-- Claim Item -->
+                <div style="border:1px solid #eee; border-radius:8px; padding:10px;">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:5px;">
+                        <strong style="font-size:0.9rem;">W-704 (Muthu)</strong>
+                        <span style="font-weight:bold; color:var(--accent);">₹500</span>
+                    </div>
+                    <p style="font-size:0.8rem; color:#666; margin-bottom:10px;">Illness - Dengue Fever Treatment</p>
+                    <a href="#" style="font-size:0.8rem; color:var(--primary); display:inline-block; margin-bottom:10px;"><i class="fa-solid fa-file-image"></i> View Receipt.pdf</a>
+                    <div style="display:flex; gap:10px;">
+                        <button class="btn btn-primary" style="padding:6px; font-size:0.8rem;" onclick="showToast('Claim Approved & Funds Sent')">Approve</button>
+                        <button class="btn btn-danger" style="padding:6px; font-size:0.8rem;" onclick="showToast('Claim Rejected')">Reject</button>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+
+    </div>
+</div>
+
+<div class="toast" id="toastMessage">Success Message</div>
+
+<!-- Firebase Config & App Logic -->
+<script src="app.js"></script>
+</body>
+</html>
